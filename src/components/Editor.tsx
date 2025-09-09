@@ -33,19 +33,19 @@ export const Editor: FC = () => {
 
     setIsUpscaling(true);
     try {
+        if (media.file.type.startsWith('video/')) {
+            toast({ title: "Video upscaling is not yet supported in this demo.", variant: "default"});
+            setIsUpscaling(false);
+            return;
+        }
+
         const reader = new FileReader();
         reader.readAsDataURL(media.file);
         reader.onloadend = async () => {
             const base64data = reader.result as string;
-            let result;
             if (media.file.type.startsWith('image/')) {
-                result = await upscaleImage({ photoDataUri: base64data });
+                const result = await upscaleImage({ photoDataUri: base64data });
                 setMedia(prev => prev ? { ...prev, url: result.upscaledPhotoDataUri } : null);
-            } else if (media.file.type.startsWith('video/')) {
-                // Video upscaling is a placeholder for now.
-                toast({ title: "Video upscaling is not yet supported in this demo.", variant: "default"});
-                // result = await upscaleVideo({ videoDataUri: base64data });
-                // setMedia(prev => prev ? { ...prev, url: result.upscaledVideoDataUri } : null);
             }
         };
     } catch (error: any) {
@@ -64,7 +64,9 @@ export const Editor: FC = () => {
             });
         }
     } finally {
-        setIsUpscaling(false);
+        if (media.file.type.startsWith('image/')) {
+            setIsUpscaling(false);
+        }
     }
   };
 
