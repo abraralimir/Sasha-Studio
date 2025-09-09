@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type FC } from 'react';
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import { FileUploader } from '@/components/FileUploader';
 import { Toolbar } from '@/components/editor/Toolbar';
 import { Canvas } from '@/components/editor/Canvas';
@@ -10,7 +9,6 @@ import { DownloadDialog } from '@/components/editor/DownloadDialog';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Download, Loader } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { storage } from '@/lib/firebase';
 
 export type Tool = 'crop' | 'text' | 'stickers' | 'audio' | 'slides' | 'enhance' | 'ratio';
 export type Media = {
@@ -24,30 +22,15 @@ export const Editor: FC = () => {
   const [isUploading, setIsUploading] = useState(false);
   const { toast } = useToast();
 
-  const handleFileSelect = async (file: File) => {
-    setIsUploading(true);
-    try {
-      const storageRef = ref(storage, `uploads/${Date.now()}-${file.name}`);
-      const snapshot = await uploadBytes(storageRef, file);
-      const url = await getDownloadURL(snapshot.ref);
-      setMedia({ file, url });
-    } catch (error) {
-      console.error("Upload failed", error);
-      toast({
-        title: "Upload Failed",
-        description: "Something went wrong while uploading your file.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsUploading(false);
-    }
+  const handleFileSelect = (file: File) => {
+    setMedia({ file, url: URL.createObjectURL(file) });
   };
 
   if (isUploading) {
     return (
         <div className="flex flex-col items-center justify-center h-full">
             <Loader className="h-12 w-12 text-primary animate-spin" />
-            <p className="text-muted-foreground mt-4">Uploading your file...</p>
+            <p className="text-muted-foreground mt-4">Processing your file...</p>
         </div>
     );
   }

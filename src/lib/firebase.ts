@@ -1,5 +1,4 @@
 import { initializeApp, getApp, getApps } from "firebase/app";
-import { getStorage } from "firebase/storage";
 
 const firebaseConfig = {
   "projectId": "rescale-studio",
@@ -12,6 +11,6 @@ const firebaseConfig = {
 };
 
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
-const storage = getStorage(app);
 
-export { app, storage };
+
+export { app };
