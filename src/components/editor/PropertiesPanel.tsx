@@ -3,7 +3,6 @@
 import type { Tool } from "@/components/Editor";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,24 +12,16 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 interface PropertiesPanelProps {
   activeTool: Tool;
   isVideo: boolean;
-  onUpscale: () => void;
-  isUpscaling: boolean;
 }
 
-const renderContent = (tool: Tool, isVideo: boolean, onUpscale: () => void, isUpscaling: boolean) => {
+const renderContent = (tool: Tool, isVideo: boolean) => {
   switch (tool) {
     case 'enhance':
       return (
         <div className="space-y-6">
-          <div>
-            <div className="flex items-center justify-between">
-                <Label htmlFor="4k-upscale" className="font-semibold">AI Upscaling</Label>
-                <Switch id="4k-upscale" onCheckedChange={onUpscale} disabled={isUpscaling} />
-            </div>
-            <p className="text-sm text-muted-foreground mt-1">
-                Increase resolution and enhance details using AI.
-            </p>
-          </div>
+          <p className="text-sm text-muted-foreground">
+              Real-time upscaling features are coming soon.
+          </p>
           <div>
             <Label>Sharpness</Label>
             <Slider defaultValue={[50]} max={100} step={1} className="mt-2" />
@@ -104,7 +95,7 @@ const renderContent = (tool: Tool, isVideo: boolean, onUpscale: () => void, isUp
   }
 };
 
-export function PropertiesPanel({ activeTool, isVideo, onUpscale, isUpscaling }: PropertiesPanelProps) {
+export function PropertiesPanel({ activeTool, isVideo }: PropertiesPanelProps) {
   const toolInfo = {
     enhance: { title: "Enhance Media" },
     crop: { title: "Crop & Trim" },
@@ -122,7 +113,7 @@ export function PropertiesPanel({ activeTool, isVideo, onUpscale, isUpscaling }:
           <CardTitle className="font-headline text-lg">{toolInfo[activeTool]?.title || 'Properties'}</CardTitle>
         </CardHeader>
         <CardContent>
-          {renderContent(activeTool, isVideo, onUpscale, isUpscaling)}
+          {renderContent(activeTool, isVideo)}
         </CardContent>
       </Card>
     </div>

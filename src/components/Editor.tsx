@@ -1,16 +1,16 @@
 "use client";
 
 import { useState, type FC } from 'react';
+import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import { FileUploader } from '@/components/FileUploader';
 import { Toolbar } from '@/components/editor/Toolbar';
 import { Canvas } from '@/components/editor/Canvas';
 import { PropertiesPanel } from '@/components/editor/PropertiesPanel';
 import { DownloadDialog } from '@/components/editor/DownloadDialog';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Download } from 'lucide-react';
-import { upscaleImage } from '@/ai/flows/upscale';
-import { upscaleVideo } from '@/ai/flows/upscale-video';
+import { ArrowLeft, Download, Loader } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { storage } from '@/lib/firebase';
 
 export type Tool = 'crop' | 'text' | 'stickers' | 'audio' | 'slides' | 'enhance' | 'ratio';
 export type Media = {
@@ -21,54 +21,36 @@ export type Media = {
 export const Editor: FC = () => {
   const [media, setMedia] = useState<Media | null>(null);
   const [activeTool, setActiveTool] = useState<Tool>('enhance');
-  const [isUpscaling, setIsUpscaling] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const { toast } = useToast();
 
-  const handleFileSelect = (file: File) => {
-    setMedia({ file, url: URL.createObjectURL(file) });
-  };
-  
-  const handleUpscale = async () => {
-    if (!media) return;
-
-    setIsUpscaling(true);
+  const handleFileSelect = async (file: File) => {
+    setIsUploading(true);
     try {
-        if (media.file.type.startsWith('video/')) {
-            toast({ title: "Video upscaling is not yet supported in this demo.", variant: "default"});
-            setIsUpscaling(false);
-            return;
-        }
-
-        const reader = new FileReader();
-        reader.readAsDataURL(media.file);
-        reader.onloadend = async () => {
-            const base64data = reader.result as string;
-            if (media.file.type.startsWith('image/')) {
-                const result = await upscaleImage({ photoDataUri: base64data });
-                setMedia(prev => prev ? { ...prev, url: result.upscaledPhotoDataUri } : null);
-            }
-        };
-    } catch (error: any) {
-        console.error("Upscaling failed", error);
-        if (error.message && error.message.includes('429 Too Many Requests')) {
-            toast({
-                title: "Rate Limit Exceeded",
-                description: "You've made too many requests. Please wait a bit and try again.",
-                variant: "destructive",
-            });
-        } else {
-            toast({
-                title: "Upscaling Failed",
-                description: "Something went wrong while upscaling your media.",
-                variant: "destructive",
-            });
-        }
+      const storageRef = ref(storage, `uploads/${Date.now()}-${file.name}`);
+      const snapshot = await uploadBytes(storageRef, file);
+      const url = await getDownloadURL(snapshot.ref);
+      setMedia({ file, url });
+    } catch (error) {
+      console.error("Upload failed", error);
+      toast({
+        title: "Upload Failed",
+        description: "Something went wrong while uploading your file.",
+        variant: "destructive",
+      });
     } finally {
-        if (media.file.type.startsWith('image/')) {
-            setIsUpscaling(false);
-        }
+      setIsUploading(false);
     }
   };
+
+  if (isUploading) {
+    return (
+        <div className="flex flex-col items-center justify-center h-full">
+            <Loader className="h-12 w-12 text-primary animate-spin" />
+            <p className="text-muted-foreground mt-4">Uploading your file...</p>
+        </div>
+    );
+  }
 
 
   if (!media) {
@@ -96,8 +78,8 @@ export const Editor: FC = () => {
           </DownloadDialog>
         </div>
         <div className="flex-1 flex overflow-hidden">
-            <Canvas media={media} isProcessing={isUpscaling} />
-            <PropertiesPanel activeTool={activeTool} isVideo={isVideo} onUpscale={handleUpscale} isUpscaling={isUpscaling}/>
+            <Canvas media={media} />
+            <PropertiesPanel activeTool={activeTool} isVideo={isVideo} />
         </div>
       </div>
     </div>
