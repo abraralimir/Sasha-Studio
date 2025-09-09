@@ -13,19 +13,23 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 interface PropertiesPanelProps {
   activeTool: Tool;
   isVideo: boolean;
+  onUpscale: () => void;
+  isUpscaling: boolean;
 }
 
-const renderContent = (tool: Tool, isVideo: boolean) => {
+const renderContent = (tool: Tool, isVideo: boolean, onUpscale: () => void, isUpscaling: boolean) => {
   switch (tool) {
     case 'enhance':
       return (
         <div className="space-y-6">
           <div>
-            <Label htmlFor="4k-upscale">4K Upscaling</Label>
-            <div className="flex items-center space-x-2 mt-2">
-              <Switch id="4k-upscale" />
-              <Label htmlFor="4k-upscale">Convert to 4K resolution</Label>
+            <div className="flex items-center justify-between">
+                <Label htmlFor="4k-upscale" className="font-semibold">AI Upscaling</Label>
+                <Switch id="4k-upscale" onCheckedChange={onUpscale} disabled={isUpscaling} />
             </div>
+            <p className="text-sm text-muted-foreground mt-1">
+                Increase resolution and enhance details using AI.
+            </p>
           </div>
           <div>
             <Label>Sharpness</Label>
@@ -100,7 +104,7 @@ const renderContent = (tool: Tool, isVideo: boolean) => {
   }
 };
 
-export function PropertiesPanel({ activeTool, isVideo }: PropertiesPanelProps) {
+export function PropertiesPanel({ activeTool, isVideo, onUpscale, isUpscaling }: PropertiesPanelProps) {
   const toolInfo = {
     enhance: { title: "Enhance Media" },
     crop: { title: "Crop & Trim" },
@@ -118,7 +122,7 @@ export function PropertiesPanel({ activeTool, isVideo }: PropertiesPanelProps) {
           <CardTitle className="font-headline text-lg">{toolInfo[activeTool]?.title || 'Properties'}</CardTitle>
         </CardHeader>
         <CardContent>
-          {renderContent(activeTool, isVideo)}
+          {renderContent(activeTool, isVideo, onUpscale, isUpscaling)}
         </CardContent>
       </Card>
     </div>
