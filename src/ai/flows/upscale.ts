@@ -9,6 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'zod';
+import { googleAI } from '@genkit-ai/googleai';
 
 const UpscaleImageInputSchema = z.object({
   photoDataUri: z
@@ -32,18 +33,6 @@ export async function upscaleImage(input: UpscaleImageInput): Promise<UpscaleIma
   return upscaleImageFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'upscaleImagePrompt',
-  input: {schema: UpscaleImageInputSchema},
-  output: {schema: UpscaleImageOutputSchema},
-  prompt: `You are an expert image editor. Upscale the following image to 4K resolution, enhancing its quality and details.
-Photo: {{media url=photoDataUri}}`,
-  
-  config: {
-    responseModalities: ['IMAGE'],
-  }
-});
-
 const upscaleImageFlow = ai.defineFlow(
   {
     name: 'upscaleImageFlow',
@@ -51,12 +40,23 @@ const upscaleImageFlow = ai.defineFlow(
     outputSchema: UpscaleImageOutputSchema,
   },
   async (input) => {
-    const {output} = await prompt(input);
-    if (!output?.upscaledPhotoDataUri) {
+    const { media } = await ai.generate({
+        model: googleAI.model('gemini-2.5-flash-image-preview'),
+        prompt: [
+            { media: { url: input.photoDataUri } },
+            { text: 'You are an expert image editor. Upscale the image to 4K resolution, enhancing its quality and details.' },
+        ],
+        config: {
+            responseModalities: ['IMAGE'],
+        },
+    });
+
+    if (!media?.url) {
         throw new Error("Upscaling failed to produce an image.");
     }
+    
     return {
-        upscaledPhotoDataUri: output.upscaledPhotoDataUri,
+        upscaledPhotoDataUri: media.url,
     };
   }
 );
