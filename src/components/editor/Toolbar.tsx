@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Tool } from "@/components/Editor";
-import { Scissors, Type, SmilePlus, Music, Layers, Sparkles, AspectRatio } from "lucide-react";
+import { Scissors, Type, SmilePlus, Music, Layers, Sparkles, Ratio } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ToolButton {
@@ -15,7 +15,7 @@ interface ToolButton {
 
 const tools: ToolButton[] = [
   { id: 'enhance', label: 'Enhance', icon: <Sparkles className="h-6 w-6" /> },
-  { id: 'ratio', label: 'Aspect Ratio', icon: <AspectRatio className="h-6 w-6" /> },
+  { id: 'ratio', label: 'Aspect Ratio', icon: <Ratio className="h-6 w-6" /> },
   { id: 'crop', label: 'Crop & Trim', icon: <Scissors className="h-6 w-6" /> },
   { id: 'text', label: 'Text', icon: <Type className="h-6 w-6" /> },
   { id: 'stickers', label: 'Stickers', icon: <SmilePlus className="h-6 w-6" /> },
