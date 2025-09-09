@@ -9,6 +9,7 @@ import { DownloadDialog } from '@/components/editor/DownloadDialog';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Download } from 'lucide-react';
 import { upscaleImage } from '@/ai/flows/upscale';
+import { upscaleVideo } from '@/ai/flows/upscale-video';
 import { useToast } from '@/hooks/use-toast';
 
 export type Tool = 'crop' | 'text' | 'stickers' | 'audio' | 'slides' | 'enhance' | 'ratio';
@@ -28,10 +29,7 @@ export const Editor: FC = () => {
   };
   
   const handleUpscale = async () => {
-    if (!media || !media.file.type.startsWith('image/')) {
-        toast({ title: "Upscaling only available for images for now.", variant: "destructive"});
-        return;
-    }
+    if (!media) return;
 
     setIsUpscaling(true);
     try {
@@ -39,14 +37,22 @@ export const Editor: FC = () => {
         reader.readAsDataURL(media.file);
         reader.onloadend = async () => {
             const base64data = reader.result as string;
-            const result = await upscaleImage({ photoDataUri: base64data });
-            setMedia(prev => prev ? { ...prev, url: result.upscaledPhotoDataUri } : null);
+            let result;
+            if (media.file.type.startsWith('image/')) {
+                result = await upscaleImage({ photoDataUri: base64data });
+                setMedia(prev => prev ? { ...prev, url: result.upscaledPhotoDataUri } : null);
+            } else if (media.file.type.startsWith('video/')) {
+                // Video upscaling is a placeholder for now.
+                toast({ title: "Video upscaling is not yet supported in this demo.", variant: "default"});
+                // result = await upscaleVideo({ videoDataUri: base64data });
+                // setMedia(prev => prev ? { ...prev, url: result.upscaledVideoDataUri } : null);
+            }
         };
     } catch (error) {
         console.error("Upscaling failed", error);
         toast({
             title: "Upscaling Failed",
-            description: "Something went wrong while upscaling your image.",
+            description: "Something went wrong while upscaling your media.",
             variant: "destructive",
         });
     } finally {
