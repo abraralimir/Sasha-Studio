@@ -48,13 +48,21 @@ export const Editor: FC = () => {
                 // setMedia(prev => prev ? { ...prev, url: result.upscaledVideoDataUri } : null);
             }
         };
-    } catch (error) {
+    } catch (error: any) {
         console.error("Upscaling failed", error);
-        toast({
-            title: "Upscaling Failed",
-            description: "Something went wrong while upscaling your media.",
-            variant: "destructive",
-        });
+        if (error.message && error.message.includes('429 Too Many Requests')) {
+            toast({
+                title: "Rate Limit Exceeded",
+                description: "You've made too many requests. Please wait a bit and try again.",
+                variant: "destructive",
+            });
+        } else {
+            toast({
+                title: "Upscaling Failed",
+                description: "Something went wrong while upscaling your media.",
+                variant: "destructive",
+            });
+        }
     } finally {
         setIsUpscaling(false);
     }
